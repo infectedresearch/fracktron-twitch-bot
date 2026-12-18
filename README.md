@@ -119,6 +119,15 @@ brain.register_persona(MyCustomPersona(llm=brain.llm))
 
 Then set `"persona": "my_bot"` for your bot in `config.json`.
 
+## Customize with an AI Coding Agent
+
+This repo includes [AGENTS.md](AGENTS.md) (and [CLAUDE.md](CLAUDE.md)) with the full architecture invariants, file map, and step-by-step adaptation recipes so AI coding agents can turn this starter into your own bot right away.
+
+Try cloning the repo and prompting your agent with something like:
+- *"Read AGENTS.md and create a new persona called `trivia` that runs a Twitch chat trivia game with a SQLite leaderboard and shows winners on the OBS overlay."*
+- *"Read AGENTS.md and build a custom co-host persona with a pirate personality, a `!roast @user` command, and a sound alert command for OBS."*
+- *"Read AGENTS.md and add a Discord connector that shares the same brain and personas as Twitch."*
+
 ## Running Tests
 
 ```bash
