@@ -23,8 +23,8 @@ It gives you the core plumbing — **Twitch connector**, **Redis pub/sub message
 ## Quickstart
 
 ```bash
-git clone https://github.com/infectedresearch/fracktron-core.git
-cd fracktron-core
+git clone https://github.com/infectedresearch/fracktron-twitch-bot.git
+cd fracktron-twitch-bot
 
 # Install dependencies (using uv or pip)
 uv sync
