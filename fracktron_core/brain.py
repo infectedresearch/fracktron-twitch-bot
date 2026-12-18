@@ -53,10 +53,12 @@ class Brain:
         bus: MessageBus | None = None,
         llm: LLMClient | None = None,
         personas: dict[str, Persona] | None = None,
+        ui: Any | None = None,
     ):
         self.config = config
         self.bus = bus or MessageBus(config.redis_url)
         self.llm = llm or LLMClient(config.llm)
+        self.ui = ui
         self._personas: dict[str, Persona] = {}
         self._history: dict[tuple[str, str], deque[tuple[str, str]]] = defaultdict(
             lambda: deque(maxlen=max(1, config.history_limit))
@@ -126,6 +128,8 @@ class Brain:
 
         history_snapshot = self._get_history(platform, channel)
         self._record_history(platform, channel, username, text)
+        if self.ui is not None:
+            self.ui.log_chat(channel, username, text)
 
         ctx = RedisBrainContext(
             bus=self.bus,
@@ -191,6 +195,10 @@ class Brain:
                     reply_parent_msg_id=msg_id,
                 ),
             )
+            if self.ui is not None:
+                self.ui.log_send(
+                    connector, str(bot_account or persona.name), reply_text
+                )
         else:
             reason = (
                 result.reason

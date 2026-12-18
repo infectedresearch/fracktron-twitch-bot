@@ -1,5 +1,12 @@
 # Fracktron Core
 
+```text
+ ╔══════════════════════════════════════════════════════════╗
+ ║  [■_■]   F R A C K T R O N   C O R E   v0.1.0            ║
+ ║          Twitch Bot • Redis Message Bus • OBS Overlay    ║
+ ╚══════════════════════════════════════════════════════════╝
+```
+
 **Fracktron Core** is the open-source foundation of the Fracktron Twitch bot ecosystem: a modular, Redis-backed architecture for building multi-account Twitch bots, custom AI personas, and OBS stream overlays.
 
 It gives you the core plumbing — **Twitch connector**, **Redis pub/sub message bus**, **persona router / SDK**, **OpenAI-compatible LLM client**, and a **barebones OBS overlay manager** — so you can build whatever Twitch bot you want without starting from scratch.
@@ -39,12 +46,20 @@ cp .env.example .env
 
 Edit `config.json` with your bot username and Twitch channel(s), and fill in `.env` with your Twitch credentials and LLM key.
 
-Start everything in one terminal:
+Start everything in one terminal (with the retro boot spinners & colorized event stream):
 
 ```bash
 uv run fracktron-core
 # or: python -m fracktron_core.runner
 ```
+
+Want to preview the terminal UI before setting up Redis or Twitch credentials? Run:
+
+```bash
+uv run fracktron-core --demo
+```
+
+*(Pass `--plain` for plain uncolored logs; colors and spinners also auto-disable when stdout is not a TTY or `NO_COLOR=1` is set.)*
 
 Or run each process independently (recommended for production):
 

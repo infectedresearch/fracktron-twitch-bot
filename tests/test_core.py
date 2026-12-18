@@ -280,3 +280,31 @@ async def test_overlay_manager_channel_scoping() -> None:
     assert len(ws_b.sent) == 0
     assert bus.action_results[0]["success"] is True
     assert bus.action_results[0]["data"]["delivered"] == 1
+
+
+async def test_terminal_ui_banner_and_steps() -> None:
+    import io
+
+    from fracktron_core.terminal_ui import TerminalUI, render_banner
+
+    banner = render_banner(color=False)
+    lines = banner.splitlines()
+    assert len(lines) == 4
+    assert all(len(line) == len(lines[0]) for line in lines)
+    assert "[■_■]" in banner
+
+    buf = io.StringIO()
+    ui = TerminalUI(stream=buf, plain=True)
+    ui.print_banner()
+    async with ui.step("Redis bus", "redis://localhost:6379/0"):
+        pass
+    ui.log_chat("your_channel", "viewer42", "!ping")
+    ui.log_send("twitch", "frackbot", "pong, @viewer42!")
+    ui.log_overlay("your_channel", 'send_to_stream "hi" (delivered=1)')
+
+    out = buf.getvalue()
+    assert "[OK]" in out
+    assert "CHAT" in out
+    assert "SEND" in out
+    assert "OBS" in out
+

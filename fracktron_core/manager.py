@@ -42,9 +42,16 @@ OVERLAY_HTML_PATH = Path(__file__).parent / "overlay" / "index.html"
 class OverlayManager:
     """Minimal HTTP + WebSocket overlay server bridged to Redis."""
 
-    def __init__(self, config: AppConfig, *, bus: MessageBus | None = None):
+    def __init__(
+        self,
+        config: AppConfig,
+        *,
+        bus: MessageBus | None = None,
+        ui: Any | None = None,
+    ):
         self.config = config
         self.bus = bus or MessageBus(config.redis_url)
+        self.ui = ui
         # Map normalized channel name -> set of connected WS clients.
         self._clients: dict[str, set[ServerConnection]] = defaultdict(set)
         self._http_runner: web.AppRunner | None = None
@@ -64,6 +71,11 @@ class OverlayManager:
             channel,
             len(self._clients[channel]),
         )
+        if self.ui is not None:
+            self.ui.log_overlay(
+                channel,
+                f"OBS Browser Source connected (total={len(self._clients[channel])})",
+            )
         try:
             await websocket.send(
                 json.dumps({"type": "hello", "channel": channel})
@@ -126,6 +138,12 @@ class OverlayManager:
 
         if msg_type in (MSG_SEND_TO_STREAM, MSG_CHAT_BROADCAST):
             delivered = await self.broadcast_to_channel(target, payload)
+            if msg_type == MSG_SEND_TO_STREAM and self.ui is not None:
+                summary = payload.get("text") or payload.get("media_type", "alert")
+                self.ui.log_overlay(
+                    target or "all",
+                    f'send_to_stream "{summary}" (delivered={delivered})',
+                )
             if action_id:
                 await self.bus.publish_action_result(
                     make_action_result(
