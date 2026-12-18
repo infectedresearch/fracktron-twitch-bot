@@ -4,6 +4,8 @@
 
 It gives you the core plumbing — **Twitch connector**, **Redis pub/sub message bus**, **persona router / SDK**, **OpenAI-compatible LLM client**, and a **barebones OBS overlay manager** — so you can build whatever Twitch bot you want without starting from scratch.
 
+![Fracktron Core running in terminal](assets/terminal-demo.png)
+
 ## Features
 
 - **Decoupled Brain / Connector architecture** over Redis pub/sub (`brain:inbox` -> `connector:twitch` / `connector:manager`)
