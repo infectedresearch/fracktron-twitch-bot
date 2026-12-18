@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fracktron Core Overlay</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f5f7fa;
+    }
+    #stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      padding: 24px;
+    }
+    .alert-card {
+      max-width: 720px;
+      padding: 18px 26px;
+      border-radius: 14px;
+      background: rgba(15, 18, 28, 0.88);
+      border: 2px solid rgba(139, 92, 246, 0.85);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+    .alert-card.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .alert-user {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #a78bfa;
+      margin-bottom: 6px;
+    }
+    .alert-text {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .alert-media {
+      margin-top: 12px;
+      max-width: 100%;
+      max-height: 420px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const channel = (params.get("channel") || "default").replace(/^#/, "").toLowerCase();
+      const wsPort = params.get("ws_port") || "__WS_PORT__";
+      const wsProto = window.location.protocol === "https:" ? "wss" : "ws";
+      const wsUrl = `${wsProto}://${window.location.hostname}:${wsPort}/?channel=${encodeURIComponent(channel)}`;
+
+      const stage = document.getElementById("stage");
+      const queue = [];
+      let showing = false;
+
+      function nextAlert() {
+        if (showing || queue.length === 0) return;
+        showing = true;
+        const item = queue.shift();
+        const duration = Math.max(1500, Number(item.duration_ms || 5000));
+
+        const card = document.createElement("div");
+        card.className = "alert-card";
+
+        if (item.username) {
+          const userEl = document.createElement("div");
+          userEl.className = "alert-user";
+          userEl.textContent = item.username;
+          card.appendChild(userEl);
+        }
+
+        if (item.text) {
+          const textEl = document.createElement("div");
+          textEl.className = "alert-text";
+          textEl.textContent = item.text;
+          card.appendChild(textEl);
+        }
+
+        if (item.media_type === "image" && (item.url || item.data)) {
+          const img = document.createElement("img");
+          img.className = "alert-media";
+          img.src = item.url || `data:image/png;base64,${item.data}`;
+          card.appendChild(img);
+        }
+
+        if (item.media_type === "audio" && (item.url || item.data)) {
+          const audio = new Audio(item.url || `data:audio/mpeg;base64,${item.data}`);
+          audio.play().catch(() => {});
+        }
+
+        stage.innerHTML = "";
+        stage.appendChild(card);
+        requestAnimationFrame(() => card.classList.add("visible"));
+
+        setTimeout(() => {
+          card.classList.remove("visible");
+          setTimeout(() => {
+            stage.innerHTML = "";
+            showing = false;
+            nextAlert();
+          }, 260);
+        }, duration);
+      }
+
+      function connect() {
+        const ws = new WebSocket(wsUrl);
+        ws.onmessage = (event) => {
+          try {
+            const msg = JSON.parse(event.data);
+            if (msg.type === "send_to_stream") {
+              queue.push(msg);
+              nextAlert();
+            }
+          } catch (_) {}
+        };
+        ws.onclose = () => setTimeout(connect, 2000);
+        ws.onerror = () => ws.close();
+      }
+
+      connect();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fracktron-core"
+version = "0.1.0"
+description = "Modular Redis-backed Twitch bot, persona SDK, and OBS overlay framework."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "aiohttp>=3.9,<4",
+    "httpx>=0.27,<1",
+    "redis>=5.0",
+    "twitchAPI>=4.5.0,<4.6",
+    "websockets>=13.0",
+]
+
+[project.scripts]
+fracktron-core = "fracktron_core.runner:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+]
+
+[tool.setuptools.packages.find]
+include = ["fracktron_core*"]
+
+[tool.setuptools.package-data]
+fracktron_core = ["overlay/*.html"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]

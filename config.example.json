@@ -1,0 +1,30 @@
+{
+  "redis_url": "redis://localhost:6379/0",
+  "history_limit": 20,
+  "twitch": {
+    "http_host": "127.0.0.1",
+    "http_port": 8081,
+    "bots": [
+      {
+        "name": "your_bot_username",
+        "persona": "example",
+        "channels": ["your_twitch_channel"],
+        "token_file": "runtime/your_bot_tokens.json",
+        "trigger_prefixes": ["!bot "],
+        "respond_to_mentions": true
+      }
+    ]
+  },
+  "llm": {
+    "base_url": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
+    "max_tokens": 250,
+    "temperature": 0.8
+  },
+  "overlay": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "http_port": 8088,
+    "ws_port": 8001
+  }
+}
